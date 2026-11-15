@@ -1,0 +1,18 @@
+---
+- name: Ensure udev rules directory exists
+  file:
+    path: /etc/udev/rules.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install gamepad, joystick, and VR udev rules
+  copy:
+    src: "{{ item }}"
+    dest: "/etc/udev/rules.d/{{ item | basename }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ query('fileglob', playbook_dir + '/files/udev/*.rules') }}"
+  notify: Reload udev rules

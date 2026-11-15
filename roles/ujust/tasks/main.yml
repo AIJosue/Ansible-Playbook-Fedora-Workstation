@@ -1,0 +1,24 @@
+---
+- name: Ensure just command runner is installed
+  package:
+    name: just
+    state: present
+  ignore_errors: true
+
+- name: Ensure ujust directories exist
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop: "{{ ujust_directories }}"
+
+- name: Install ujust helper and CLI scripts
+  copy:
+    src: "{{ playbook_dir }}/files/ujust/{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop: "{{ ujust_files }}"

@@ -1,0 +1,30 @@
+# Vagrant
+.vagrant/
+
+# Ansible
+*.retry
+
+# Logs and caches
+logs/*
+!logs/.gitkeep
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.codegraph/
+fzf/
+fzf-wiki/
+fzf-wiki/
+
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json
+.projectmem/

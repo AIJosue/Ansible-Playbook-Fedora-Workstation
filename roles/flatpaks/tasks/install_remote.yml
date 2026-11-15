@@ -1,0 +1,22 @@
+---
+- name: "Install Flatpak packages from {{ remote_cfg.remote }} ({{ remote_cfg.method | default('system') }})"
+  block:
+    - name: "Install packages from {{ remote_cfg.remote }} in batch"
+      community.general.flatpak:
+        name: "{{ remote_cfg.pkgs }}"
+        state: present
+        method: "{{ remote_cfg.method | default('system') }}"
+        remote: "{{ remote_cfg.remote }}"
+      become: "{{ (remote_cfg.method | default('system')) == 'user' }}"
+      become_user: "{{ target_user if (remote_cfg.method | default('system')) == 'user' else omit }}"
+  rescue:
+    - name: "Install packages from {{ remote_cfg.remote }} individually"
+      community.general.flatpak:
+        name: "{{ item }}"
+        state: present
+        method: "{{ remote_cfg.method | default('system') }}"
+        remote: "{{ remote_cfg.remote }}"
+      loop: "{{ remote_cfg.pkgs }}"
+      become: "{{ (remote_cfg.method | default('system')) == 'user' }}"
+      become_user: "{{ target_user if (remote_cfg.method | default('system')) == 'user' else omit }}"
+      ignore_errors: true

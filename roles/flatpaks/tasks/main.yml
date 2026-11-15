@@ -1,0 +1,51 @@
+---
+- name: Ensure flatpak is installed
+  package:
+    name: flatpak
+    state: present
+  ignore_errors: true
+  tags: [flatpak_cli]
+
+- name: Configure system-wide Flatpak repositories
+  community.general.flatpak_remote:
+    name: "{{ item.name }}"
+    state: present
+    method: system
+    flatpakrepo_url: "{{ item.url }}"
+  loop: "{{ flatpak_remotes }}"
+  when: not (enable_flatpak_cli_only | bool) and (enable_flatpak_remotes_system | bool)
+  ignore_errors: true
+  tags: [flatpak_remotes]
+
+- name: Configure user-level Flatpak repositories
+  community.general.flatpak_remote:
+    name: "{{ item.name }}"
+    state: present
+    method: user
+    flatpakrepo_url: "{{ item.url }}"
+  loop: "{{ flatpak_remotes }}"
+  become: true
+  become_user: "{{ target_user }}"
+  when: not (enable_flatpak_cli_only | bool) and (enable_flatpak_remotes_user | bool)
+  ignore_errors: true
+  tags: [flatpak_remotes, flatpak_user_remotes]
+
+- name: Install system Flatpak applications
+  include_tasks: install_remote.yml
+  loop:
+    - { remote: flathub, method: system, pkgs: "{{ flatpak_flathub_packages }}" }
+    - { remote: fedora, method: system, pkgs: "{{ flatpak_fedora_packages }}" }
+  loop_control:
+    loop_var: remote_cfg
+  when: not (enable_flatpak_cli_only | bool) and (enable_flatpak_apps | bool) and ((remote_cfg.pkgs | default([])) | length > 0)
+  tags: [flatpak_apps]
+
+- name: Install user Flatpak applications
+  include_tasks: install_remote.yml
+  loop:
+    - { remote: flathub, method: user, pkgs: "{{ flatpak_user_flathub_packages }}" }
+    - { remote: fedora, method: user, pkgs: "{{ flatpak_user_fedora_packages }}" }
+  loop_control:
+    loop_var: remote_cfg
+  when: not (enable_flatpak_cli_only | bool) and (enable_flatpak_user_apps | bool) and ((remote_cfg.pkgs | default([])) | length > 0)
+  tags: [flatpak_apps, flatpak_user_apps]
